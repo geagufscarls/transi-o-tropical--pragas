@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Pragas</title>
+    <title>Registro e Monitoramento de Pragas e Inimigos Naturais</title>
     <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#003399">
     <style>
         * {
             margin: 0;
@@ -14,13 +15,15 @@
 
         body {
             font-family: Arial, sans-serif;
-            background-color: #f5f5f5;
-            padding-top: 60px;
+            background-color: #f4f6f9;
+            color: #333;
+            padding-top: 65px;
+            padding-bottom: 50px;
         }
 
         header {
             width: 100%;
-            height: 60px;
+            min-height: 60px;
             background-color: #003399;
             color: #fff;
             display: flex;
@@ -29,95 +32,715 @@
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 10;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            padding: 10px 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
         }
 
         .main-content {
-            margin-top: 20px;
-            padding: 20px;
+            margin-top: 15px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: 100%;
         }
 
         .app-container {
-            max-width: 400px;
-            padding: 20px;
+            width: 100%;
+            max-width: 480px;
+            padding: 22px;
             background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
         }
 
         .form-group {
-            margin-bottom: 10px;
+            margin-bottom: 14px;
         }
 
         label {
             display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.92rem;
+            color: #1e293b;
         }
 
         input, textarea, select, button {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        button {
-            background: #003399;
-            color: #fff;
-            border: none;
-            cursor: pointer;
-            margin-top: 10px;
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #003399;
+            box-shadow: 0 0 0 3px rgba(0, 51, 153, 0.15);
         }
 
-        button:hover {
-            background: #0055cc;
+        textarea {
+            resize: vertical;
+            min-height: 65px;
         }
 
         .button-group {
             display: flex;
-            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
         }
 
+        .button-group button {
+            width: auto;
+            min-width: 90px;
+            margin-top: 0;
+            background-color: #475569;
+            font-weight: 600;
+        }
+
+        .button-group button:hover {
+            background-color: #334155;
+        }
+
+        .button-group input {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        button.btn-primary {
+            background: #003399;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        button.btn-primary:hover {
+            background: #002266;
+        }
+
+        button.btn-success {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        button.btn-success:hover {
+            background: #15803d;
+        }
+
+        /* Seção de Desfolha & Escala Davis */
+        .desfolha-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 6px;
+            margin-bottom: 14px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 10px;
+            accent-color: #003399;
+        }
+
+        .checkbox-row span {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #0f172a;
+        }
+
+        .escala-davis-box {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .escala-davis-box label {
+            color: #003399;
+        }
+
+        .helper-text {
+            display: block;
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        /* Visualização de dados */
         .visualizacao-dados {
-            margin-top: 20px;
+            margin-top: 25px;
+            width: 100%;
+            max-width: 1100px;
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .visualizacao-dados h2 {
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            color: #003399;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-contador {
+            background: #e2e8f0;
+            color: #1e293b;
+            font-size: 0.82rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: normal;
+        }
+
+        .table-responsive {
             width: 100%;
             overflow-x: auto;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            font-size: 0.88rem;
+            white-space: nowrap;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 9px 12px;
             text-align: center;
         }
 
         th {
             background-color: #003399;
             color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .btn-excluir {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: bold;
+            margin: 0;
+            width: auto;
+        }
+
+        .btn-excluir:hover {
+            background-color: #b91c1c;
+        }
+
+        /* Botão Flutuante de Ajuda / Guia (?) */
+        .btn-flutuante-guia {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: #003399;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .btn-flutuante-guia:hover {
+            background-color: #002266;
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-flutuante-guia:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal do Guia de Insetos */
+        .modal-guia-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .modal-guia-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 950px;
+            height: 90vh;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .modal-guia-header {
+            background-color: #003399;
+            color: #fff;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-guia-header h2 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-guia-header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .btn-fechar-modal {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            width: auto;
+            padding: 4px 8px;
+            margin: 0;
+            border-radius: 6px;
+        }
+
+        .btn-fechar-modal:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-guia-filtros {
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-busca-guia {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .filtros-abas {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-filtro {
+            width: auto;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .btn-filtro.ativo {
+            background: #003399;
+            color: #fff;
+            border-color: #003399;
+        }
+
+        .modal-guia-corpo {
+            padding: 18px;
+            overflow-y: auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 10px;
+            align-content: start;
+        }
+
+        /* Lista compacta de insetos */
+        .card-inseto {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            text-align: left;
+            padding: 11px 13px;
+            margin: 0;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card-inseto:hover {
+            border-color: #003399;
+            box-shadow: 0 3px 9px rgba(0,0,0,0.09);
+        }
+
+        .card-inseto:focus-visible,
+        .btn-voltar-lista:focus-visible {
+            outline: 3px solid rgba(0, 51, 153, 0.3);
+            outline-offset: 2px;
+        }
+
+        .card-inseto .card-detalhes {
+            padding: 0;
+        }
+
+        .card-inseto .card-familia {
+            margin: 0;
+            font-size: 0.78rem;
+            line-height: 1.35;
+        }
+
+        .card-inseto .card-topo {
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .detalhe-guia {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 16px 20px 22px;
+        }
+
+        .btn-voltar-lista {
+            width: auto;
+            margin: 0 0 14px;
+            padding: 9px 13px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .detalhe-guia-conteudo {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .detalhe-foto-box {
+            width: 100%;
+            height: min(42vh, 360px);
+            min-height: 220px;
+            background: #f1f5f9;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detalhe-foto-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .detalhe-foto-box .card-foto-placeholder {
+            position: absolute;
+            inset: 0;
+        }
+
+        .detalhe-texto {
+            padding: 20px;
+        }
+
+        .detalhe-texto .card-topo {
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .detalhe-texto .card-nome {
+            font-size: 1.35rem;
+        }
+
+        .detalhe-texto .card-info-secao {
+            margin-top: 12px;
+            font-size: 0.96rem;
+            line-height: 1.55;
+        }
+
+        .card-foto-box {
+            width: 100%;
+            height: 160px;
+            background: #f1f5f9;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-foto-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-foto-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .card-foto-placeholder .placeholder-texto {
+            font-size: 0.76rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .card-foto-placeholder .placeholder-arquivo {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-family: monospace;
+            margin-top: 4px;
+        }
+
+        .card-detalhes {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+            gap: 6px;
+        }
+
+        .card-nome {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .card-categoria-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-inimigo {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-praga {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .card-familia {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .card-info-secao {
+            margin-top: 6px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: #334155;
+        }
+
+        .card-info-secao strong {
+            color: #0f172a;
+            display: inline-block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Notificação Offline Flutuante */
+        .toast-notif {
+            position: fixed;
+            top: 75px;
+            right: 20px;
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 1001;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.05rem;
+            }
+            .app-container {
+                padding: 15px;
+            }
+            .modal-guia-content {
+                height: 96vh;
+                margin: 5px;
+            }
+            .modal-guia-corpo {
+                grid-template-columns: 1fr;
+                padding: 10px;
+                gap: 8px;
+            }
+            .modal-guia-header {
+                padding: 12px 14px;
+            }
+            .modal-guia-header h2 {
+                font-size: 1.05rem;
+            }
+            .modal-guia-header p {
+                font-size: 0.76rem;
+            }
+            .modal-guia-filtros {
+                padding: 9px 10px;
+            }
+            .filtros-abas {
+                width: 100%;
+            }
+            .filtros-abas .btn-filtro {
+                flex: 1;
+                padding: 8px 6px;
+            }
+            .detalhe-guia {
+                padding: 10px;
+            }
+            .detalhe-foto-box {
+                height: 32vh;
+                min-height: 190px;
+            }
+            .detalhe-texto {
+                padding: 15px;
+            }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>Registro de Pragas</h1>
+        <h1>Monitoramento de Pragas e Inimigos Naturais</h1>
     </header>
+
+    <div id="toastNotif" class="toast-notif"></div>
 
     <div class="main-content">
         <div class="app-container">
             <form id="pragaForm">
                 <div class="form-group">
                     <label for="nomePragueiro">Nome do Pragueiro:</label>
-                    <input type="text" id="nomePragueiro" placeholder="Digite seu nome">
+                    <input type="text" id="nomePragueiro" placeholder="Digite seu nome" required>
                 </div>
+
                 <div class="form-group">
                     <label for="talhao">Talhão:</label>
                     <select id="talhao">
@@ -135,25 +758,29 @@
                         <option value="S5-Milho-Transição">S5-Milho-Transição</option>
                     </select>
                 </div>
-                 <div class="form-group">
+
+                <div class="form-group">
                     <label for="cultura">Cultura:</label>
                     <select id="cultura">
-                        <option value="soja">Soja</option>
-                        <option value="milho">Milho</option>
+                        <option value="Soja">Soja</option>
+                        <option value="Milho">Milho</option>
                     </select>
                 </div>
+
                 <div class="form-group">
-                    <label for="stagio">Estágio da cultura</label>
-                    <input type="text" id="estagio" placeholder="Digite o estágio">
+                    <label for="estagio">Estágio da Cultura:</label>
+                    <input type="text" id="estagio" placeholder="Ex: V3, V4, R1, R5..." required>
                 </div>
+
                 <div class="form-group">
-                    <label for="tecnica">Técnica utilizada:</label>
+                    <label for="tecnica">Técnica Utilizada:</label>
                     <select id="tecnica">
-                        <option value="bandeja">Bandeja</option>
-                        <option value="panobatido">Pano de Batida</option>
-                        <option value="contagem">Contagem direta</option>
+                        <option value="Bandeja">Bandeja</option>
+                        <option value="Pano de Batida">Pano de Batida</option>
+                        <option value="Contagem Direta">Contagem direta</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="numeroPlanta">Número da Planta:</label>
                     <div class="button-group">
@@ -162,158 +789,770 @@
                         <button type="button" id="plantaSeguinte">Seguinte</button>
                     </div>
                 </div>
+
                 <div class="form-group">
-                    <label for="nomePraga">Praga:</label>
+                    <label for="nomePraga">Praga / Inimigo Natural:</label>
                     <select id="nomePraga">
-                    <option value="Nenhuma praga registradaNHP">NHP-Nenhuma praga registrada</option>
-                        <optgroup label="Cigarrinhas">
-                            <option value="Cigarrinha">CIG-Cigarrinha</option>
-                            <option value="Ninfa cigarrinha">NFCIG-Ninfa cigarrinha</option>
-                             <option value="Vaquinha-brasileirinha-Diabrotica amabilis">VBDA-vaquinha-brasileirinha-Diabrotica amabilis</option> 
+                        <option value="NHP - Nenhuma praga registrada">NHP - Nenhuma praga registrada</option>
+
+                        <!-- INIMIGOS NATURAIS NA SOJA E MILHO -->
+                        <optgroup label=" Inimigos Naturais - Predadores e Parasitóides">
+                            <option value="Sirfídeo (Syrphidae)">SIRF - Sirfídeo / Mosca-das-flores (Syrphidae)</option>
+                            <option value="Dolicopodídeo (Dolichopodidae)">DOLI - Dolicopodídeo (Dolichopodidae)</option>
+                            <option value="Asilídeo (Asilidae)">ASIL - Asilídeo / Mosca-assassina (Asilidae)</option>
+                            <option value="Cecidomiídeo (Cecidomyiidae)">CECI - Cecidomiídeo (Cecidomyiidae)</option>
+                            <option value="Pentatomídeo Predador (Podisus spp.)">PENT-PRED - Pentatomídeo Predador (Podisus / Pentatomidae)</option>
+                            <option value="Nabídeo (Nabidae / Nabis spp.)">NABI - Nabídeo / Percevejo-donzela (Nabidae)</option>
+                            <option value="Reduvídeo (Reduviidae / Zelus spp.)">REDU - Reduvídeo / Percevejo-assassino (Reduviidae)</option>
+                            <option value="Orius spp. (Percevejo-pirata)">ORI - Orius spp. / Percevejo-pirata (Anthocoridae)</option>
+                            <option value="Geocoris spp. (Olhos-grandes)">GEO - Geocoris spp. / Olhos-grandes (Geocoridae)</option>
+                            <option value="Braconídeo (Braconidae)">BRAC - Vespa Braconídea (Braconidae)</option>
+                            <option value="Icneumonídeo (Ichneumonidae)">ICHN - Vespa Icneumonídea (Ichneumonidae)</option>
+                            <option value="Taquinídeo (Tachinidae)">TACH - Mosca Taquinídea (Tachinidae)</option>
+                            <option value="Sarcofagídeo (Sarcophagidae)">SARC - Mosca Sarcofagídea (Sarcophagidae)</option>
+                            <option value="Carabídeo (Carabidae)">CARA - Carabídeo / Besouro Predador (Carabidae)</option>
+                            <option value="Estafilinídeo (Staphylinidae)">STAPH - Estafilinídeo (Staphylinidae)</option>
+                            <option value="Histerídeo (Histeridae)">HIST - Histerídeo (Histeridae)</option>
+                            <option value="Anticídeo (Anthicidae)">ANTH - Anticídeo (Anthicidae)</option>
+                            <option value="Cantarídeo (Cantharidae)">CANT - Cantarídeo / Besouro Soldado (Cantharidae)</option>
+                            <option value="Joaninha (Coccinellidae)">JOA - Joaninha (Coccinellidae)</option>
+                            <option value="Joaninha cycloneda">JOC - Joaninha cycloneda (Cycloneda sanguinea)</option>
+                            <option value="Joaninha Eriopis">ERIO - Joaninha Eriopis (Eriopis connexa)</option>
+                            <option value="Larva Bicho-lixeiro">LBL - Larva Bicho-lixeiro (Chrysopidae)</option>
+                            <option value="Adulto Bicho-lixeiro">ABL - Adulto Bicho-lixeiro (Chrysopidae)</option>
+                            <option value="Ovo bicho-lixeiro">OBL - Ovo bicho-lixeiro (Chrysopidae)</option>
+                            <option value="Ovos parasitados percevejo">MOP - Massa de ovos parasitados (Percevejo)</option>
                         </optgroup>
-                
-                        <!-- Grupo: Sugadores -->
-                        <optgroup label="Sugadores">
-                            <option value="Tripes fitófago">TRIP-Tripes fitófago</option>
-                            <option value="Percevejo desconhcido">PER-Percevejo desconhcido</option>
-                            <option value="Euschistus heros">PERM-Euschistus heros</option>
-                            <option value="Nezara viridula">PERV-Nezara viridula</option>
-                            <option value="Edessa meditabunda">PERAP-Edessa meditabunda</option>
-                            <option value="Pulgão">PG-Pulgão</option>
-                            <option value="Pulgão alado">PGA-Pulgão alado</option>
-                            <option value="Cigarrinha-do-milho">CIG-cigarrinha-do-milho</option>
-                            <option value="Mosca-branca">MA-Mosca-branca</option>
-                            <option value="Ninfa mosca-branca">NFMB-Ninfa mosca-branca</option>
-                            <option value="Adulto mosca-branca">AMB-Adulto mosca-branca</option>
+
+                        <!-- PRAGAS: SUGADORES -->
+                        <optgroup label=" Pragas - Sugadores">
+                            <option value="Euschistus heros">PERM - Percevejo-marrom (Euschistus heros)</option>
+                            <option value="Nezara viridula">PERV - Percevejo-verde (Nezara viridula)</option>
+                            <option value="Edessa meditabunda">PERAP - Percevejo asa-preta (Edessa meditabunda)</option>
+                            <option value="Percevejo desconhcido">PER - Percevejo desconhecido</option>
+                            <option value="massa ovos percevejo">Massa de ovos não-parasitados (Percevejo)</option>
+                            <option value="Cigarrinha-do-milho">CIG - Cigarrinha-do-milho (Dalbulus maidis)</option>
+                            <option value="Ninfa cigarrinha">NFCIG - Ninfa cigarrinha</option>
+                            <option value="Tripes fitófago">TRIP - Tripes fitófago</option>
+                            <option value="Pulgão">PG - Pulgão</option>
+                            <option value="Pulgão alado">PGA - Pulgão alado</option>
+                            <option value="Mosca-branca">MA - Mosca-branca (Bemisia tabaci)</option>
+                            <option value="Ninfa mosca-branca">NFMB - Ninfa mosca-branca</option>
+                            <option value="Adulto mosca-branca">AMB - Adulto mosca-branca</option>
                         </optgroup>
-              
-                        <optgroup label="Predadores e Parasitóides">
-                            <option value="Larva Bicho-lixeiro">Larva Bicho-lixeiro</option>
-                            <option value="Adulto Bicho-lixeiro">Adulto Bicho-lixeiro</option>
-                            <option value="Ovo bicho-lixeiro">Ovo bicho-lixeiro</option> 
-                            <option value="Joaninha">JOA-Joaninha</option>
-                            <option value="Joaninha cycloneda">JOC-Joaninha cycloneda</option>
-                           <option value="Joaninha Eriopis">ERIO-Joaninha Eriopis</option>
+
+                        <!-- PRAGAS: DESFOLHADORES E MASTIGADORES -->
+                        <optgroup label=" Pragas - Desfolhadores e Mastigadores">
+                            <option value="Spodoptera spp.">SPOD - Lagarta-do-cartucho (Spodoptera spp.)</option>
+                            <option value="Anticarsia gemmatalis">ANTC - Lagarta-da-soja (Anticarsia gemmatalis)</option>
+                            <option value="Falsa medideira">FAL - Falsa medideira (Chrysodeixis includens)</option>
+                            <option value="Lagarta helicoverpa">HEL - Lagarta helicoverpa (Helicoverpa armigera)</option>
+                            <option value="Lagarta desconhecida">LGG - Lagarta desconhecida</option>
+                            <option value="Vaquinha-brasileirinha-Diabrotica amabilis">VBDA - Vaquinha-brasileirinha (Diabrotica spp.)</option>
+                            <option value="Plutella xyllostella">PLU - Plutella xylostella</option>
+                            <option value="Desfolha F(%)">Desfolha F(%) - Formiga</option>
+                            <option value="Desfolha G(%)">Desfolha G(%) - Gafanhoto</option>
+                            <option value="Desfolha L(%)">Desfolha L(%) - Lagarta</option>
+                            <option value="Desfolha V(%)">Desfolha V(%) - Vaquinha</option>
                         </optgroup>
-                        
-                        <optgroup label="Desfolhadores">
-                            <option value="Lagarta desconhecida">LGG-Lagarta desconhecida</option>
-                            <option value="Anticarsia gemmatalis">ANTC-Anticarsia gemmatalis</option>
-                            <option value="Lagarta helicoverpa">HEL-lagarta helicoverpa</option>
-                           <option value="Falsa medideira">FAL-Falsa medideira</option>
-                             <option value="Plutella xyllostella">PLU-Plutella xyllostella</option>
-                             <option value="Spodoptera spp.">SPOD-Spodoptera spp.</option>
-                        </optgroup>
-                          <optgroup label="Massa de Ovos">
-                            <option value="Ovos parasitados percevejo">Massa de ovos parasitados(percevejo)</option>
-                           <option value="massa ovos percevejo">Massa de ovos(percevejo)</option>                          
-                           
-                        </optgroup>
-                        <optgroup label="Desfolhadores">
-                            <option value="Desfolha F(%)">Desfolha F(%)-Formiga</option>
-                            <option value="Desfolha G(%)">Desfolha G(%)-Gafanhoto</option>
-                            <option value="Desfolha L(%)">Desfolha L(%)-Lagarta</option>
-                            <option value="Desfolha V(%)">Desfolha V(%)-Vaquinha</option>
-                        </optgroup>
-                
-                            <option value="Outro">Outro</option>
-                        
+
+                        <option value="Outro">Outro</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
-                    <label for="quantidade">Quantidade:</label>
-                    <input type="number" id="quantidade" placeholder="Digite a quantidade">
+                    <label for="quantidade">Quantidade de Insetos / Indivíduos:</label>
+                    <input type="number" id="quantidade" placeholder="Digite a quantidade observada" min="0" required>
                 </div>
+
                 <div class="form-group">
                     <label for="observacoes">Observações:</label>
-                    <textarea id="observacoes" placeholder="Detalhes sobre a planta ou praga"></textarea>
+                    <textarea id="observacoes" placeholder="Detalhes adicionais sobre a planta, sintomas ou praga..."></textarea>
                 </div>
-                <button type="button" id="adicionarPraga">Adicionar Praga</button>
-            </form>
-            <button id="baixarExcel">Baixar Excel</button>
-        </div>
-        <div class="visualizacao-dados">
-            <h2>Dados Registrados</h2>
-            <table>
-                 <thead>
-                    <tr>
-                        <th>Talhão</th>
-                        <th>Cultura</th>
-                        <th>Planta</th>
-                        <th>Pragueiro</th>
-                        <th>Estágio</th>
-                        <th>Técnica</th>
-                        <th>Praga</th>
-                        <th>Quantidade</th>
-                        <th>Observações</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
 
-                <tbody id="tabelaDados"></tbody>
-            </table>
+                <!-- CAIXA DE DESFOLHA E ESCALA DAVIS (SOLICITADO) -->
+                <div class="desfolha-card">
+                    <label class="checkbox-row" for="chkDesfolha">
+                        <input type="checkbox" id="chkDesfolha">
+                        <span>Observar / Avaliar Desfolha</span>
+                    </label>
+
+                    <div id="boxEscalaDavis" class="escala-davis-box" style="display: none;">
+                        <label for="escalaDavis">Escala Davis (1 a 9):</label>
+                        <input type="number" id="escalaDavis" min="1" max="9" placeholder="Informe a nota (1 a 9)">
+                        <small class="helper-text">
+                            <strong>Escala Davis:</strong> 1 = Sem dano/pequenas lesões raspadas | 2-4 = Lesões alongadas sem furos grandes | 5-6 = Lesões moderadas/furos | 7-8 = Folhas rasgadas com furos grandes | 9 = Cartucho/folhas destruídas.
+                        </small>
+                    </div>
+                </div>
+
+                <button type="button" id="adicionarPraga" class="btn-primary"> Adicionar Registro</button>
+            </form>
+
+            <button type="button" id="baixarExcel" class="btn-success"> Baixar Planilha Excel (.xlsx)</button>
+        </div>
+
+        <div class="visualizacao-dados">
+            <h2>
+                <span> Dados Registrados</span>
+                <span id="contadorRegistros" class="badge-contador">0 registros</span>
+            </h2>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Talhão</th>
+                            <th>Cultura</th>
+                            <th>Planta</th>
+                            <th>Pragueiro</th>
+                            <th>Estágio</th>
+                            <th>Técnica</th>
+                            <th>Praga / Inimigo Natural</th>
+                            <th>Quantidade</th>
+                            <th>Desfolha</th>
+                            <th>Escala Davis</th>
+                            <th>Observações</th>
+                            <th>Localização</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaDados"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
+    <!-- BOTÃO FLUTUANTE DE INTERROGAÇÃO (?) -->
+    <button type="button" id="btnAbrirGuia" class="btn-flutuante-guia" title="Abrir Guia de Insetos (Pragas e Inimigos Naturais)" aria-label="Guia de Identificação de Insetos">
+        ?
+    </button>
+
+    <!-- MODAL DO GUIA DE INSETOS -->
+    <div id="modalGuia" class="modal-guia-overlay" style="display: none;">
+        <div class="modal-guia-content">
+            <div class="modal-guia-header">
+                <div>
+                    <h2> Guia de Campo: Pragas & Inimigos Naturais</h2>
+                    <p>Identificação morfológica, visual e importância agronômica na Soja e Milho</p>
+                </div>
+                <button type="button" id="btnFecharGuia" class="btn-fechar-modal" title="Fechar Guia">&times;</button>
+            </div>
+
+            <div class="modal-guia-filtros">
+                <input type="text" id="buscaGuia" class="input-busca-guia" placeholder=" Buscar por nome, família, característica física...">
+                <div class="filtros-abas">
+                    <button type="button" class="btn-filtro ativo" data-filtro="todos">Todos</button>
+                    <button type="button" class="btn-filtro" data-filtro="inimigo"> Inimigos Naturais</button>
+                    <button type="button" class="btn-filtro" data-filtro="praga"> Pragas</button>
+                </div>
+            </div>
+
+            <div id="listaGuiaCards" class="modal-guia-corpo">
+                <!-- Preenchido dinamicamente pelo JavaScript -->
+            </div>
+            <div id="detalheGuia" class="detalhe-guia" style="display: none;">
+                <button type="button" id="btnVoltarLista" class="btn-voltar-lista">Voltar à lista</button>
+                <div id="conteudoDetalheGuia" class="detalhe-guia-conteudo"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BIBLIOTECA SHEETJS OFFLINE LOCAL -->
     <script src="./xlsx.full.min.js"></script>
 
-  <script>
-document.addEventListener('DOMContentLoaded', () => {
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
 
-    const numeroPlantaInput = document.getElementById('numeroPlanta');
-    const plantaAnteriorBtn = document.getElementById('plantaAnterior');
-    const plantaSeguinteBtn = document.getElementById('plantaSeguinte');
-    const adicionarPragaBtn = document.getElementById('adicionarPraga');
-    const tabelaDados = document.getElementById('tabelaDados');
-    const baixarExcelBtn = document.getElementById('baixarExcel');
+        /* ==========================================================
+           BASE DE DADOS DO GUIA DE IDENTIFICAÇÃO (PRAGAS E INIMIGOS)
+        ========================================================== */
+        const CATALOGO_INSETOS = [
+            // --- INIMIGOS NATURAIS SOLICITADOS ---
+            {
+                id: "sirfideo",
+                nome: "Sirfídeo / Mosca-das-flores",
+                cientifico: "Syrphidae (Diptera)",
+                categoria: "inimigo",
+                grupo: "Dípteros Predadores",
+                imagem: "imagens/sirfideo.jpg",
+                caracteristicas: "Adultos mimetizam abelhas e vespas com abdômen listrado em amarelo e preto, com voo pairado característico. As larvas são ápodes (sem pernas), semelhantes a pequenas lesmas verdes ou translúcidas muito ativas nas folhas.",
+                papel: "Larvas são predadoras vorazes de pulgões, tripes e pequenas lagartas em milho e soja. Adultos atuam na polinização.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "dolicopodideo",
+                nome: "Dolicopodídeo",
+                cientifico: "Dolichopodidae (Diptera)",
+                categoria: "inimigo",
+                grupo: "Dípteros Predadores",
+                imagem: "imagens/dolicopodideo.jpg",
+                caracteristicas: "Moscas pequenas (3 a 7 mm) com coloração metálica esverdeada, azulada ou bronze brilhante e pernas notavelmente longas e finas. Olhos grandes e corpo esguio.",
+                papel: "Predam ativamente adultos e formas jovens de mosca-branca, tripes, pulgões e ácaros sobre a folhagem.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "asilideo",
+                nome: "Asilídeo / Mosca-assassina",
+                cientifico: "Asilidae (Diptera)",
+                categoria: "inimigo",
+                grupo: "Dípteros Predadores",
+                imagem: "imagens/asilideo.jpg",
+                caracteristicas: "Moscas robustas de porte médio a grande, com depressão marcada entre os olhos compostos, tufos de cerdas grossas na face ('místico' ou barba facial) e probóscide curta, rígida e perfuradora.",
+                papel: "Predadores aéreos de emboscada vorazes; capturam em voo percevejos fitófagos, gafanhotos, besouros e cigarrinhas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "cecidomiideo",
+                nome: "Cecidomiídeo Predador",
+                cientifico: "Cecidomyiidae (Diptera - ex: Aphidoletes)",
+                categoria: "inimigo",
+                grupo: "Dípteros Predadores",
+                imagem: "imagens/cecidomiideo.jpg",
+                caracteristicas: "Mosquinhas delicadas e minúsculas (1 a 3 mm) de pernas frágeis e antenas longas. As larvas predadoras são pequenas, vermiformes, de coloração laranja ou avermelhada viva.",
+                papel: "As larvas paralisam e sugam colônias inteiras de pulgões e pequenos ácaros na face inferior das folhas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "pentatomideo_predador",
+                nome: "Pentatomídeo Predador",
+                cientifico: "Pentatomidae (Asopinae - ex: Podisus spp.)",
+                categoria: "inimigo",
+                grupo: "Hemípteros Predadores",
+                imagem: "imagens/podisus.jpg",
+                caracteristicas: "Corpo em formato de escudo com fortes espinhos nos ângulos do pronoto ('ombros'). Diferença crítica para pragas: rostro bucal grosso, curto e livre da cabeça, adaptado para perfurar presas (não para sugar plantas).",
+                papel: "Predador eficiente de lagartas (Spodoptera, Helicoverpa, Anticarsia), injetando enzimas digestivas e sugando o conteúdo corporal.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "nabideo",
+                nome: "Nabídeo / Percevejo-donzela",
+                cientifico: "Nabidae (ex: Nabis spp.)",
+                categoria: "inimigo",
+                grupo: "Hemípteros Predadores",
+                imagem: "imagens/nabis.jpg",
+                caracteristicas: "Percevejo delgado e esguio, coloração parda, palha ou cinza-amarelada; pernas anteriores levemente raptatórias (engrossadas) e rostro curvado com 4 artículos.",
+                papel: "Caça ninfas jovens de percevejos fitófagos, lagartas recém-eclodidas, tripes e ovos de pragas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "reduviideo",
+                nome: "Reduvídeo / Percevejo-assassino",
+                cientifico: "Reduviidae (ex: Zelus spp.)",
+                categoria: "inimigo",
+                grupo: "Hemípteros Predadores",
+                imagem: "imagens/zelus.jpg",
+                caracteristicas: "Cabeça alongada com estreitamento atrás dos olhos formando um pescoço evidente. Rostro curvo e robusto de 3 artículos. Pernas anteriores longas, frequentemente cobertas por secreções adesivas.",
+                papel: "Predador voraz capaz de abater lagartas de médio e grande porte, ninfas e adultos de percevejos e besouros.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "orius",
+                nome: "Orius / Percevejo-pirata",
+                cientifico: "Anthocoridae (Orius spp.)",
+                categoria: "inimigo",
+                grupo: "Hemípteros Predadores",
+                imagem: "imagens/orius.jpg",
+                caracteristicas: "Muito pequeno (2 a 3 mm), corpo achatado oval de cor escura ou preta brilhante com manchas branco-amareladas ou translúcidas nas asas.",
+                papel: "Agente biológico fundamental no controle de tripes, mosca-branca, pulgões e ovos de lagartas em milho e soja.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "geocoris",
+                nome: "Geocoris / Percevejo-olhos-grandes",
+                cientifico: "Geocoridae (Geocoris spp.)",
+                categoria: "inimigo",
+                grupo: "Hemípteros Predadores",
+                imagem: "imagens/geocoris.jpg",
+                caracteristicas: "Percevejo pequeno (3 a 4 mm), largo e achatado, cor cinza ou parda. Olhos compostos enormes, proeminentes e reniformes projetados para as laterais, mais largos que a frente do pronoto.",
+                papel: "Consome diariamente múltiplos ovos de lagartas, ninfas de percevejo, tripes, ácaros e pequenas lagartas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "braconideo",
+                nome: "Braconídeo / Vespa-parasitóide",
+                cientifico: "Braconidae (Hymenoptera)",
+                categoria: "inimigo",
+                grupo: "Vespas Parasitóides",
+                imagem: "imagens/braconideo.jpg",
+                caracteristicas: "Pequenas vespas (2 a 8 mm) com antenas longas filiformes e corpo esguio. Frequentemente observam-se seus múltiplos pequenos casulos brancos de seda agrupados sobre o dorso de lagartas parasitadas.",
+                papel: "Endoparasitóides de lagartas e pulgões; as larvas da vespa consomem a praga internamente, impedindo que complete o ciclo.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "icneumonideo",
+                nome: "Icneumonídeo / Vespa Icneumon",
+                cientifico: "Ichneumonidae (Hymenoptera)",
+                categoria: "inimigo",
+                grupo: "Vespas Parasitóides",
+                imagem: "imagens/icneumonideo.jpg",
+                caracteristicas: "Vespas de corpo muito alongado e cintura esbelta (5 a 25 mm). Antenas finas com mais de 16 segmentos. Fêmeas com ovipositor evidente e proeminente.",
+                papel: "Parasitam larvas e pupas de lagartas desfolhadoras e brocas em soja e cartucho do milho.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "taquinideo",
+                nome: "Taquinídeo / Mosca Taquínida",
+                cientifico: "Tachinidae (Diptera)",
+                categoria: "inimigo",
+                grupo: "Moscas Parasitóides",
+                imagem: "imagens/taquinideo.jpg",
+                caracteristicas: "Moscas de aparência semelhante à mosca-doméstica ou maiores, porém com fortes cerdas pretas eriçadas e espessas no final do abdômen. Seus ovos brancos ovais são vistos colados atrás da cabeça de percevejos ou lagartas.",
+                papel: "Parasitóides internos cruciais de lagartas e percevejos fitófagos.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "sarcofagideo",
+                nome: "Sarcofagídeo / Mosca-da-carne",
+                cientifico: "Sarcophagidae (Diptera)",
+                categoria: "inimigo",
+                grupo: "Moscas Parasitóides e Predadoras",
+                imagem: "imagens/sarcofagideo.jpg",
+                caracteristicas: "Moscas robustas médias a grandes (8 a 14 mm), com olhos de cor vermelho-vivo, tórax com 3 faixas longitudinais pretas e cinzas nítidas e abdômen axadrezado prateado e preto.",
+                papel: "Larvas atuam como parasitóides ou predadoras de larvas e pupas de insetos-praga na palhada e solo.",
+                cultura: "Soja e Milho"
+            },
+            // --- INIMIGOS NATURAIS DO SLIDE GEAG E JÁ EXISTENTES ---
+            {
+                id: "carabideo",
+                nome: "Carabídeo / Besouro Predador",
+                cientifico: "Carabidae (Coleoptera - ex: Calosoma)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/carabideo.jpg",
+                caracteristicas: "Besouros de pernas longas adaptadas para corrida veloz, mandíbulas afiadas voltadas para frente e coloração escura brilhante ou com reflexos verdes/cúpreos metálicos.",
+                papel: "Caçam ativamente lagartas no solo e folhas baixas, pupas em diapausa e insetos nocivos na palhada.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "estafilinideo",
+                nome: "Estafilinídeo / Potó e Predadores",
+                cientifico: "Staphylinidae (Coleoptera - ex: Paederus)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/estafilinideo.jpg",
+                caracteristicas: "Corpo estreito e alongado com élitros (asas duras) muito curtos, deixando a maior parte do abdômen exposta. Costumam erguer a ponta do abdômen como escorpiões quando ameaçados.",
+                papel: "Predam ovos de pragas, tripes, ácaros e pequenas lagartas no solo e na base da planta.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "histerideo",
+                nome: "Histerídeo",
+                cientifico: "Histeridae (Coleoptera)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/histerideo.jpg",
+                caracteristicas: "Besouros pequenos, compactos, ovais ou arredondados, com carapaça extremamente dura, lisa e lustrosa (preta ou preta com manchas avermelhadas). Élitros levemente encurtados.",
+                papel: "Predam larvas, pupas e pequenos insetos sob palhada e na camada superficial do solo.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "anticideo",
+                nome: "Anticídeo / Besouro-formiga",
+                cientifico: "Anthicidae (Coleoptera)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/anticideo.jpg",
+                caracteristicas: "Pequenos besouros com silhueta semelhante à de uma formiga; cabeça com constrição posterior estreita ('pescoço fino') e pronoto arredondado. Cores escuras com desenhos pálidos.",
+                papel: "Alimentam-se de ovos de lepidópteros, pequenos insetos e pulgões.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "cantarideo",
+                nome: "Cantarídeo / Besouro-soldado",
+                cientifico: "Cantharidae (Coleoptera)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/cantarideo.jpg",
+                caracteristicas: "Corpo alongado e achatado com élitros macios e flexíveis (não fortemente esclerotizados). Cabeça e pronoto com frequência amarelados/alaranjados em contraste com corpo escuro.",
+                papel: "Adultos e larvas predam lagartas de primeiro ínstar, pulgões e ovos de pragas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "joaninhas",
+                nome: "Joaninhas (Geral, Cycloneda e Eriopis)",
+                cientifico: "Coccinellidae (ex: Cycloneda sanguinea, Eriopis connexa)",
+                categoria: "inimigo",
+                grupo: "Besouros Predadores",
+                imagem: "imagens/joaninhas.jpg",
+                caracteristicas: "Corpo semi-esférico convexo. Cycloneda é alaranjada/vermelha lisa sem manchas; Eriopis é preta com manchas alongadas alaranjadas. As larvas são cinzentas com aspecto de pequenos jacarés.",
+                papel: "Consomem centenas de pulgões, ninfas de mosca-branca, ácaros e ovos de pragas.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "bicho_lixeiro",
+                nome: "Bicho-lixeiro / Crisopídeo (Ovo, Larva e Adulto)",
+                cientifico: "Chrysopidae (Neuroptera)",
+                categoria: "inimigo",
+                grupo: "Neurópteros Predadores",
+                imagem: "imagens/crisopideo.jpg",
+                caracteristicas: "Adultos verde-claros com asas reticuladas transparentes e olhos dourados. Ovos fixados em pedicelos delgados pendentes na folha. Larvas com mandíbulas longas em foice que acumulam restos sobre as costas.",
+                papel: "Predadores vorazes de pulgões, tripes, ovos de lagartas e ninfas de sugadores.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "ovos_parasitados",
+                nome: "Ovos Parasitados de Percevejo",
+                cientifico: "Microhimenópteros (Telenomus podisi / Trissolcus basalis)",
+                categoria: "inimigo",
+                grupo: "Parasitóides de Ovos",
+                imagem: "imagens/ovos_parasitados.jpg",
+                caracteristicas: "Massa de ovos de percevejo que adquire coloração escura/enegrecida homogênea, indicando desenvolvimento da microvespa no interior em vez da ninfa da praga.",
+                papel: "Evita o nascimento dos percevejos, controlando a geração da praga antes do dano à lavoura.",
+                cultura: "Soja e Milho"
+            },
 
-    let numeroPlanta = 1;
-    let dadosPragas = [];
+            // --- PRAGAS AGRÍCOLAS REGISTRADAS NO APP ---
+            {
+                id: "spodoptera",
+                nome: "Lagarta-do-cartucho",
+                cientifico: "Spodoptera frugiperda (Noctuidae)",
+                categoria: "praga",
+                grupo: "Lagartas Desfolhadoras e Brocas",
+                imagem: "imagens/spodoptera.jpg",
+                caracteristicas: "Cabeça com sutura em formato de 'Y' invertido esbranquiçado bem evidente; dorso com 4 pontuações pretas formando um trapézio/quadrado nos últimos segmentos do corpo.",
+                papel: "Principal praga do milho (ataca o cartucho) e soja (desfolha e vagens). Danos mensurados pela Escala Davis.",
+                cultura: "Milho e Soja"
+            },
+            {
+                id: "anticarsia",
+                nome: "Lagarta-da-soja",
+                cientifico: "Anticarsia gemmatalis (Erebidae)",
+                categoria: "praga",
+                grupo: "Lagartas Desfolhadoras",
+                imagem: "imagens/anticarsia.jpg",
+                caracteristicas: "Lagarta verde com três listras longitudinais brancas dorsais e anel branco/preto nas pernas. Possui 4 pares de pernas abdominais e move-se rapidamente de modo ondulante.",
+                papel: "Altamente desfolhadora da soja, consumindo a área foliar verde rapidamente.",
+                cultura: "Soja"
+            },
+            {
+                id: "falsa_medideira",
+                nome: "Lagarta Falsa-medideira",
+                cientifico: "Chrysodeixis includens / Rachiplusia nu",
+                categoria: "praga",
+                grupo: "Lagartas Desfolhadoras",
+                imagem: "imagens/falsa_medideira.jpg",
+                caracteristicas: "Verde-clara com listras finas longitudinais. Possui apenas 2 pares de pernas falsas abdominais (mais o anal), andando como se 'medisse palmos'.",
+                papel: "Raspa as folhas e consome o limbo foliar respeitando as nervuras (aspecto rendilhado típico).",
+                cultura: "Soja"
+            },
+            {
+                id: "helicoverpa",
+                nome: "Lagarta Helicoverpa",
+                cientifico: "Helicoverpa armigera (Noctuidae)",
+                categoria: "praga",
+                grupo: "Lagartas de Vagens e Espigas",
+                imagem: "imagens/helicoverpa.jpg",
+                caracteristicas: "Presença de tubérculos pretos proeminentes (pináculos) com cerdas duras e faixa lateral branca/clara contínua ondulada no corpo. Coloração variável (verde, marrom, escura).",
+                papel: "Ataca estruturas reprodutivas: botões florais, vagens de soja e espigas de milho.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "euschistus_heros",
+                nome: "Percevejo-marrom",
+                cientifico: "Euschistus heros (Pentatomidae)",
+                categoria: "praga",
+                grupo: "Percevejos Sugadores",
+                imagem: "imagens/euschistus.jpg",
+                caracteristicas: "Cor marrom-escura uniforme com dois espinhos pontiagudos nos 'ombros' (ângulos pronotais) e meia-lua amarela clara no vértice do escutelo dorsal.",
+                papel: "Praga-chave da soja: injeta toxinas e suga os grãos e vagens, provocando abortamento e retenção foliar.",
+                cultura: "Soja"
+            },
+            {
+                id: "nezara_viridula",
+                nome: "Percevejo-verde",
+                cientifico: "Nezara viridula (Pentatomidae)",
+                categoria: "praga",
+                grupo: "Percevejos Sugadores",
+                imagem: "imagens/nezara.jpg",
+                caracteristicas: "Corpo completamente verde brilhante em formato de escudo. Ninfas apresentam pontuações coloridas características em branco, vermelho e preto no abdômen.",
+                papel: "Punciona vagens e grãos em enchimento causando perda de peso, vigor e germinação.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "edessa_meditabunda",
+                nome: "Percevejo-asa-preta / Edessa",
+                cientifico: "Edessa meditabunda (Pentatomidae)",
+                categoria: "praga",
+                grupo: "Percevejos Sugadores",
+                imagem: "imagens/edessa.jpg",
+                caracteristicas: "Corpo verde com asas hemiélitros marrom-escuras ou pretas contrastantes no dorso e abdômen com bordas amareladas.",
+                papel: "Suga hastes, pecíolos e vagens de soja.",
+                cultura: "Soja"
+            },
+            {
+                id: "cigarrinha_milho",
+                nome: "Cigarrinha-do-milho",
+                cientifico: "Dalbulus maidis (Cicadellidae)",
+                categoria: "praga",
+                grupo: "Cigarrinhas Sugadoras",
+                imagem: "imagens/dalbulus.jpg",
+                caracteristicas: "Inseto pequeno (3 a 4 mm), cor amarelo-palha clara, com dois pontos pretos bem visíveis no topo da cabeça entre os olhos. Muito ágil.",
+                papel: "Vetor biológico do complexo de enfezamentos (pálido e vermelho) e virose do raiado fino no milho.",
+                cultura: "Milho"
+            },
+            {
+                id: "vaquinha_brasileirinha",
+                nome: "Vaquinha-brasileirinha",
+                cientifico: "Diabrotica speciosa / Diabrotica amabilis",
+                categoria: "praga",
+                grupo: "Besouros Desfolhadores e de Raiz",
+                imagem: "imagens/vaquinha.jpg",
+                caracteristicas: "Besouro verde brilhante de 5 a 6 mm com manchas ovais amarelas nos élitros e cabeça avermelhada ou castanha.",
+                papel: "Adultos provocam perfurações nas folhas e flores; as larvas (lagarta-alfinete) atacam as raízes no solo.",
+                cultura: "Milho e Soja"
+            },
+            {
+                id: "mosca_branca",
+                nome: "Mosca-branca",
+                cientifico: "Bemisia tabaci (Aleyrodidae)",
+                categoria: "praga",
+                grupo: "Sugadores",
+                imagem: "imagens/mosca_branca.jpg",
+                caracteristicas: "Adultos diminutos (1 mm) com 4 asas membranosas cobertas de cera branca em disposição de telhado. Ninfas transparentes fixas no verso foliar.",
+                papel: "Suga seiva, induz fumagina pela excreção açucarada e transmite vírus severos como o mosaico-dourado.",
+                cultura: "Soja"
+            },
+            {
+                id: "tripes",
+                nome: "Tripes Fitófago",
+                cientifico: "Frankliniella schultzei / Caliothrips phaseoli",
+                categoria: "praga",
+                grupo: "Sugadores e Raspadores",
+                imagem: "imagens/tripes.jpg",
+                caracteristicas: "Insetos delgados minúsculos (1 a 1,5 mm), corpo escuro ou amarelado e asas com franjas longas.",
+                papel: "Raspa e punciona células foliares provocando aspecto prateado e necrose nas folhas e veiculando vírus.",
+                cultura: "Soja e Milho"
+            },
+            {
+                id: "pulgao",
+                nome: "Pulgão (Áptero e Alado)",
+                cientifico: "Aphis glycines / Rhopalosiphum maidis",
+                categoria: "praga",
+                grupo: "Sugadores",
+                imagem: "imagens/pulgao.jpg",
+                caracteristicas: "Corpo mole piriforme (1 a 2 mm), cor verde, amarelada ou preta, com um par de sifúnculos traseiros. Formas sem asas ou aladas em colônias.",
+                papel: "Suga seiva de folhas e brotações novas no cartucho do milho e brotos da soja, atraindo fumagina.",
+                cultura: "Soja e Milho"
+            }
+        ];
 
-    /* ===============================
-       CONTROLE DE PLANTAS
-    =============================== */
-    plantaAnteriorBtn.addEventListener('click', () => {
-        if (numeroPlanta > 1) {
-            numeroPlanta--;
+        /* ==========================================================
+           ELEMENTOS DA INTERFACE
+        ========================================================== */
+        const numeroPlantaInput = document.getElementById('numeroPlanta');
+        const plantaAnteriorBtn = document.getElementById('plantaAnterior');
+        const plantaSeguinteBtn = document.getElementById('plantaSeguinte');
+        const adicionarPragaBtn = document.getElementById('adicionarPraga');
+        const tabelaDados = document.getElementById('tabelaDados');
+        const baixarExcelBtn = document.getElementById('baixarExcel');
+        const contadorRegistrosEl = document.getElementById('contadorRegistros');
+        const toastNotifEl = document.getElementById('toastNotif');
+
+        // Desfolha e Escala Davis
+        const chkDesfolha = document.getElementById('chkDesfolha');
+        const boxEscalaDavis = document.getElementById('boxEscalaDavis');
+        const escalaDavisInput = document.getElementById('escalaDavis');
+
+        // Guia Interativo
+        const btnAbrirGuia = document.getElementById('btnAbrirGuia');
+        const btnFecharGuia = document.getElementById('btnFecharGuia');
+        const modalGuia = document.getElementById('modalGuia');
+        const buscaGuiaInput = document.getElementById('buscaGuia');
+        const listaGuiaCards = document.getElementById('listaGuiaCards');
+        const detalheGuia = document.getElementById('detalheGuia');
+        const conteudoDetalheGuia = document.getElementById('conteudoDetalheGuia');
+        const btnVoltarLista = document.getElementById('btnVoltarLista');
+        const botoesFiltro = document.querySelectorAll('.btn-filtro');
+
+        let numeroPlanta = 1;
+        let dadosPragas = [];
+        let filtroAtivo = 'todos';
+
+        /* ==========================================================
+           CONTROLE DA CAIXA DE DESFOLHA E ESCALA DAVIS
+        ========================================================== */
+        chkDesfolha.addEventListener('change', () => {
+            if (chkDesfolha.checked) {
+                boxEscalaDavis.style.display = 'block';
+                escalaDavisInput.required = true;
+                escalaDavisInput.focus();
+            } else {
+                boxEscalaDavis.style.display = 'none';
+                escalaDavisInput.required = false;
+                escalaDavisInput.value = '';
+            }
+        });
+
+        /* ==========================================================
+           CONTROLE DE PLANTAS
+        ========================================================== */
+        plantaAnteriorBtn.addEventListener('click', () => {
+            if (numeroPlanta > 1) {
+                numeroPlanta--;
+                numeroPlantaInput.value = numeroPlanta;
+            }
+        });
+
+        plantaSeguinteBtn.addEventListener('click', () => {
+            numeroPlanta++;
             numeroPlantaInput.value = numeroPlanta;
-        }
-    });
+        });
 
-    plantaSeguinteBtn.addEventListener('click', () => {
-        numeroPlanta++;
-        numeroPlantaInput.value = numeroPlanta;
-    });
-
-    /* ===============================
-       ADICIONAR REGISTRO
-    =============================== */
-    adicionarPragaBtn.addEventListener('click', () => {
-
-        const talhao = document.getElementById('talhao').value;
-        const cultura = document.getElementById('cultura').value;
-        const pragueiro = document.getElementById('nomePragueiro').value.trim();
-        const estagio = document.getElementById('estagio').value.trim();
-        const tecnica = document.getElementById('tecnica').value;
-        const nomePraga = document.getElementById('nomePraga').value;
-        const quantidade = Number(document.getElementById('quantidade').value);
-        const observacoes = document.getElementById('observacoes').value.trim();
-
-        if (!pragueiro || !estagio || !quantidade || quantidade <= 0) {
-            alert('Preencha todos os campos obrigatórios.');
-            return;
+        /* ==========================================================
+           TOAST NOTIFICAÇÃO
+        ========================================================== */
+        function mostrarToast(mensagem, duracao = 3500) {
+            toastNotifEl.textContent = mensagem;
+            toastNotifEl.style.display = 'block';
+            setTimeout(() => {
+                toastNotifEl.style.display = 'none';
+            }, duracao);
         }
 
-        if (!("geolocation" in navigator)) {
-            alert("Geolocalização não suportada.");
-            return;
+        /* ==========================================================
+           SALVAMENTO E PERSISTÊNCIA OFFLINE (LOCALSTORAGE)
+        ========================================================== */
+        function salvarDados() {
+            localStorage.setItem('dadosPragas', JSON.stringify(dadosPragas));
         }
 
-        navigator.geolocation.getCurrentPosition(
-            position => {
+        function carregarDados() {
+            const dadosSalvos = localStorage.getItem('dadosPragas');
+            if (dadosSalvos) {
+                try {
+                    const parsed = JSON.parse(dadosSalvos);
+                    // Normalização para garantir compatibilidade com registros antigos
+                    dadosPragas = parsed.map(item => ({
+                        Pragueiro: item.Pragueiro || item.pragueiro || '',
+                        Talhao: item.Talhao || item.Talhão || item.talhao || '',
+                        Cultura: item.Cultura || item.cultura || '',
+                        Planta: item.Planta || item.planta || 1,
+                        Estagio: item.Estagio || item.Estágio || item.estagio || '',
+                        Tecnica: item.Tecnica || item.Técnica || item.tecnica || '',
+                        Praga: item.Praga || item.praga || '',
+                        Quantidade: Number(item.Quantidade || item.quantidade || 0),
+                        Desfolha: item.Desfolha || (item.temDesfolha ? 'Sim' : 'Não') || 'Não',
+                        EscalaDavis: item.EscalaDavis || item['Escala Davis'] || '-',
+                        Observacoes: item.Observacoes || item.Observações || item.observacoes || '',
+                        Latitude: item.Latitude || item.latitude || 'N/D',
+                        Longitude: item.Longitude || item.longitude || 'N/D'
+                    }));
+                    atualizarTabela();
+                } catch (e) {
+                    console.error('Erro ao ler registros salvos:', e);
+                }
+            }
+        }
 
-                const registro = {
+        /* ==========================================================
+           ATUALIZAR TABELA NA TELA
+        ========================================================== */
+        function atualizarTabela() {
+            tabelaDados.innerHTML = '';
+            contadorRegistrosEl.textContent = `${dadosPragas.length} registro(s)`;
+
+            if (dadosPragas.length === 0) {
+                const trVazia = document.createElement('tr');
+                trVazia.innerHTML = '<td colspan="13" style="text-align: center; color: #64748b; padding: 18px;">Nenhum registro adicionado ainda. Preencha o formulário acima!</td>';
+                tabelaDados.appendChild(trVazia);
+                return;
+            }
+
+            dadosPragas.forEach((reg, index) => {
+                const row = document.createElement('tr');
+
+                const campos = [
+                    reg.Talhao,
+                    reg.Cultura,
+                    reg.Planta,
+                    reg.Pragueiro,
+                    reg.Estagio,
+                    reg.Tecnica,
+                    reg.Praga,
+                    reg.Quantidade,
+                    reg.Desfolha,
+                    reg.EscalaDavis,
+                    reg.Observacoes || '-',
+                    (reg.Latitude && reg.Latitude !== 'N/D') ? `${reg.Latitude}, ${reg.Longitude}` : 'N/D'
+                ];
+
+                campos.forEach(val => {
+                    const td = document.createElement('td');
+                    td.textContent = val;
+                    row.appendChild(td);
+                });
+
+                // Coluna de Ações (Excluir)
+                const actionsTd = document.createElement('td');
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'btn-excluir';
+                deleteBtn.textContent = 'Excluir';
+                deleteBtn.onclick = () => {
+                    if (confirm(`Deseja realmente excluir o registro da planta ${reg.Planta} (${reg.Praga})?`)) {
+                        dadosPragas.splice(index, 1);
+                        salvarDados();
+                        atualizarTabela();
+                        mostrarToast('Registro removido com sucesso.');
+                    }
+                };
+
+                actionsTd.appendChild(deleteBtn);
+                row.appendChild(actionsTd);
+                tabelaDados.appendChild(row);
+            });
+        }
+
+        /* ==========================================================
+           ADICIONAR REGISTRO COM RESILIÊNCIA OFFLINE DE GPS
+        ========================================================== */
+        adicionarPragaBtn.addEventListener('click', () => {
+            const talhao = document.getElementById('talhao').value;
+            const cultura = document.getElementById('cultura').value;
+            const pragueiro = document.getElementById('nomePragueiro').value.trim();
+            const estagio = document.getElementById('estagio').value.trim();
+            const tecnica = document.getElementById('tecnica').value;
+            const nomePraga = document.getElementById('nomePraga').value;
+            const quantidadeVal = document.getElementById('quantidade').value;
+            const quantidade = Number(quantidadeVal);
+            const observacoes = document.getElementById('observacoes').value.trim();
+
+            const temDesfolha = chkDesfolha.checked;
+            let valorEscalaDavis = '-';
+
+            if (temDesfolha) {
+                const escalaDigitada = escalaDavisInput.value.trim();
+                const notaDavis = Number(escalaDigitada);
+                if (!escalaDigitada || !Number.isInteger(notaDavis) || notaDavis < 1 || notaDavis > 9) {
+                    alert('Informe uma nota válida da Escala Davis, de 1 a 9.');
+                    escalaDavisInput.focus();
+                    return;
+                }
+                valorEscalaDavis = notaDavis;
+            }
+
+            if (!pragueiro) {
+                alert('Por favor, informe o Nome do Pragueiro.');
+                document.getElementById('nomePragueiro').focus();
+                return;
+            }
+
+            if (!estagio) {
+                alert('Por favor, informe o Estágio da Cultura.');
+                document.getElementById('estagio').focus();
+                return;
+            }
+
+            if (quantidadeVal === '' || isNaN(quantidade) || quantidade < 0) {
+                alert('Por favor, informe uma quantidade válida (0 ou maior).');
+                document.getElementById('quantidade').focus();
+                return;
+            }
+
+            // Função interna para finalizar e salvar o registro
+            const salvarRegistro = (lat = 'N/D', lon = 'N/D') => {
+                const novoRegistro = {
                     Pragueiro: pragueiro,
                     Talhao: talhao,
                     Cultura: cultura,
@@ -322,107 +1561,257 @@ document.addEventListener('DOMContentLoaded', () => {
                     Tecnica: tecnica,
                     Praga: nomePraga,
                     Quantidade: quantidade,
+                    Desfolha: temDesfolha ? 'Sim' : 'Não',
+                    EscalaDavis: valorEscalaDavis,
                     Observacoes: observacoes,
-                    Latitude: position.coords.latitude.toFixed(6),
-                    Longitude: position.coords.longitude.toFixed(6)
-                   
+                    Latitude: lat,
+                    Longitude: lon
                 };
 
-                dadosPragas.push(registro);
+                dadosPragas.push(novoRegistro);
                 salvarDados();
                 atualizarTabela();
 
-            },
-            error => {
-                alert("Erro ao obter localização: " + error.message);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            }
-        );
-    });
+                // Limpa campos específicos para agilizar o próximo lançamento
+                document.getElementById('quantidade').value = '';
+                document.getElementById('observacoes').value = '';
+                chkDesfolha.checked = false;
+                boxEscalaDavis.style.display = 'none';
+                escalaDavisInput.required = false;
+                escalaDavisInput.value = '';
 
-    /* ===============================
-       ATUALIZAR TABELA
-    =============================== */
-    function atualizarTabela() {
-        tabelaDados.innerHTML = '';
-
-        dadosPragas.forEach((registro, index) => {
-            const row = document.createElement('tr');
-
-            Object.values(registro).forEach(valor => {
-                const cell = document.createElement('td');
-                cell.textContent = valor;
-                row.appendChild(cell);
-            });
-
-            const actionsCell = document.createElement('td');
-            const deleteBtn = document.createElement('button');
-            deleteBtn.textContent = 'Excluir';
-            deleteBtn.onclick = () => {
-                dadosPragas.splice(index, 1);
-                salvarDados();
-                atualizarTabela();
+                mostrarToast(`Registro salvo com sucesso. (Planta ${numeroPlanta})`);
             };
 
-            actionsCell.appendChild(deleteBtn);
-            row.appendChild(actionsCell);
-            tabelaDados.appendChild(row);
+            // Tentativa de GPS com fallback offline imediato caso não consiga
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude.toFixed(6);
+                        const lon = position.coords.longitude.toFixed(6);
+                        salvarRegistro(lat, lon);
+                    },
+                    error => {
+                        // Offline ou sem GPS: salva normalmente sem travar o operador de campo!
+                        console.warn('GPS indisponível ou offline:', error.message);
+                        salvarRegistro('N/D', 'N/D');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 3500, // Timeout ágil para não prender o usuário em campo sem internet
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                salvarRegistro('N/D', 'N/D');
+            }
         });
-    }
 
-    /* ===============================
-       LOCAL STORAGE
-    =============================== */
-    function salvarDados() {
-        localStorage.setItem('dadosPragas', JSON.stringify(dadosPragas));
-    }
+        /* ==========================================================
+           EXPORTAR EXCEL 100% OFFLINE COM SHEETJS
+        ========================================================== */
+        baixarExcelBtn.addEventListener('click', () => {
+            if (dadosPragas.length === 0) {
+                alert('Não há dados cadastrados para exportar.');
+                return;
+            }
 
-    function carregarDados() {
-        const dadosSalvos = localStorage.getItem('dadosPragas');
-        if (dadosSalvos) {
-            dadosPragas = JSON.parse(dadosSalvos);
-            atualizarTabela();
+            if (typeof XLSX === 'undefined') {
+                alert('Biblioteca SheetJS ainda não carregada. Verifique se o arquivo xlsx.full.min.js está na mesma pasta.');
+                return;
+            }
+
+            // Mapeia colunas formatadas em português
+            const dadosFormatados = dadosPragas.map(item => ({
+                'Talhão': item.Talhao,
+                'Cultura': item.Cultura,
+                'Nº Planta': item.Planta,
+                'Pragueiro': item.Pragueiro,
+                'Estágio': item.Estagio,
+                'Técnica': item.Tecnica,
+                'Praga / Inimigo Natural': item.Praga,
+                'Quantidade': item.Quantidade,
+                'Avaliação de Desfolha': item.Desfolha,
+                'Escala Davis': item.EscalaDavis,
+                'Observações': item.Observacoes,
+                'Latitude': item.Latitude,
+                'Longitude': item.Longitude
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(dadosFormatados);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Monitoramento');
+
+            const dataHoje = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(workbook, `monitoramento_pragas_${dataHoje}.xlsx`);
+        });
+
+        /* ==========================================================
+           GUIA DE IDENTIFICAÇÃO DE INSETOS (MODAL E CARDS)
+        ========================================================== */
+        function renderizarGuiaCards(termoBusca = '', categoria = 'todos') {
+            listaGuiaCards.innerHTML = '';
+
+            const termo = termoBusca.toLowerCase().trim();
+
+            const filtrados = CATALOGO_INSETOS.filter(item => {
+                const bateCategoria = (categoria === 'todos') || (item.categoria === categoria);
+                const bateTexto = !termo ||
+                    item.nome.toLowerCase().includes(termo) ||
+                    item.cientifico.toLowerCase().includes(termo) ||
+                    item.grupo.toLowerCase().includes(termo) ||
+                    item.caracteristicas.toLowerCase().includes(termo) ||
+                    item.papel.toLowerCase().includes(termo) ||
+                    item.cultura.toLowerCase().includes(termo);
+
+                return bateCategoria && bateTexto;
+            });
+
+            if (filtrados.length === 0) {
+                listaGuiaCards.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
+                        <p style="font-size: 1.2rem; margin-bottom: 6px;">Nenhum inseto encontrado para sua busca.</p>
+                        <p style="font-size: 0.9rem;">Tente pesquisar por outro termo ou selecione 'Todos'.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtrados.forEach(item => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'card-inseto';
+
+                const isBenefico = item.categoria === 'inimigo';
+                const badgeClasse = isBenefico ? 'badge-inimigo' : 'badge-praga';
+                const badgeTexto = isBenefico ? 'Inimigo Natural' : 'Praga';
+
+                card.innerHTML = `
+                    <div class="card-detalhes">
+                        <div class="card-topo">
+                            <span class="card-nome">${item.nome}</span>
+                            <span class="card-categoria-badge ${badgeClasse}">${badgeTexto}</span>
+                        </div>
+                        <div class="card-familia">${item.cientifico} &bull; ${item.grupo}</div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => abrirDetalheGuia(item));
+                listaGuiaCards.appendChild(card);
+            });
         }
-    }
 
-    /* ===============================
-       EXPORTAR EXCEL OFFLINE
-    =============================== */
-    baixarExcelBtn.addEventListener('click', () => {
-        if (dadosPragas.length === 0) {
-            alert('Não há dados para exportar.');
-            return;
+        function abrirDetalheGuia(item) {
+            const isBenefico = item.categoria === 'inimigo';
+            const badgeClasse = isBenefico ? 'badge-inimigo' : 'badge-praga';
+            const badgeTexto = isBenefico ? 'Inimigo Natural' : 'Praga';
+
+            conteudoDetalheGuia.innerHTML = `
+                <div class="detalhe-foto-box">
+                    <img src="${item.imagem}" alt="${item.nome}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         onload="this.style.display='block'; this.nextElementSibling.style.display='none';">
+                    <div class="card-foto-placeholder" style="display: none;">
+                        <span class="placeholder-texto">Foto ainda não adicionada</span>
+                        <span class="placeholder-arquivo">${item.imagem}</span>
+                    </div>
+                </div>
+                <div class="detalhe-texto">
+                    <div class="card-topo">
+                        <span class="card-nome">${item.nome}</span>
+                        <span class="card-categoria-badge ${badgeClasse}">${badgeTexto}</span>
+                    </div>
+                    <div class="card-familia">${item.cientifico} &bull; ${item.grupo}</div>
+                    <div class="card-info-secao">
+                        <strong>Características Visuais:</strong> ${item.caracteristicas}
+                    </div>
+                    <div class="card-info-secao">
+                        <strong>${isBenefico ? 'Atuação / Presas:' : 'Danos na Cultura:'}</strong> ${item.papel}
+                    </div>
+                    <div class="card-info-secao" style="color: #64748b;">
+                        <strong>Ocorrência:</strong> ${item.cultura}
+                    </div>
+                </div>
+            `;
+
+            listaGuiaCards.style.display = 'none';
+            document.querySelector('.modal-guia-filtros').style.display = 'none';
+            detalheGuia.style.display = 'block';
+            detalheGuia.scrollTop = 0;
         }
 
-        const worksheet = XLSX.utils.json_to_sheet(dadosPragas);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'Pragas');
-        XLSX.writeFile(workbook, 'dados_pragas.xlsx');
+        function voltarParaListaGuia() {
+            detalheGuia.style.display = 'none';
+            conteudoDetalheGuia.innerHTML = '';
+            document.querySelector('.modal-guia-filtros').style.display = 'flex';
+            listaGuiaCards.style.display = 'grid';
+        }
+
+        btnVoltarLista.addEventListener('click', voltarParaListaGuia);
+
+        // Abrir Modal do Guia
+        btnAbrirGuia.addEventListener('click', () => {
+            voltarParaListaGuia();
+            modalGuia.style.display = 'flex';
+            buscaGuiaInput.value = '';
+            renderizarGuiaCards('', filtroAtivo);
+            buscaGuiaInput.focus();
+        });
+
+        // Fechar Modal do Guia
+        btnFecharGuia.addEventListener('click', () => {
+            modalGuia.style.display = 'none';
+            voltarParaListaGuia();
+        });
+
+        // Fechar ao clicar fora da janela
+        modalGuia.addEventListener('click', (e) => {
+            if (e.target === modalGuia) {
+                modalGuia.style.display = 'none';
+                voltarParaListaGuia();
+            }
+        });
+
+        // Fechar com tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalGuia.style.display === 'flex') {
+                modalGuia.style.display = 'none';
+                voltarParaListaGuia();
+            }
+        });
+
+        // Busca em tempo real no Guia
+        buscaGuiaInput.addEventListener('input', (e) => {
+            renderizarGuiaCards(e.target.value, filtroAtivo);
+        });
+
+        // Botões de filtro (Todos / Inimigos / Pragas)
+        botoesFiltro.forEach(btn => {
+            btn.addEventListener('click', () => {
+                botoesFiltro.forEach(b => b.classList.remove('ativo'));
+                btn.classList.add('ativo');
+                filtroAtivo = btn.getAttribute('data-filtro');
+                renderizarGuiaCards(buscaGuiaInput.value, filtroAtivo);
+            });
+        });
+
+        /* ==========================================================
+           INICIALIZAÇÃO E SERVICE WORKER OFFLINE
+        ========================================================== */
+        carregarDados();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => console.log('Service Worker registrado para funcionamento offline:', reg.scope))
+                .catch(err => {
+                    // Fallback de registro caso service-work.js seja usado
+                    navigator.serviceWorker.register('./service-work.js')
+                        .then(r => console.log('Service Worker (alt) registrado:', r.scope))
+                        .catch(e => console.warn('Service worker offline log:', e));
+                });
+        }
+
     });
-
-    carregarDados();
-
-    /* ===============================
-       SERVICE WORKER
-    =============================== */
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./service-worker.js')
-            .then(reg => console.log('Service Worker registrado:', reg.scope))
-            .catch(err => console.error('Erro no Service Worker:', err));
-    }
-
-});
-</script>
-
+    </script>
 </body>
 </html>
-
-
-
-
-
-
