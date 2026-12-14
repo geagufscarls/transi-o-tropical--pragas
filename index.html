@@ -747,15 +747,16 @@
                         <option value="P2-Regenerativo">P2-Regenerativo</option>
                         <option value="P3-A-Regenerativo">P3-A-Regenerativo</option>
                         <option value="P3-B-Regenerativo">P3-B-Regenerativo</option>
-                        <option value="P1-A-Milho-Transição">P1-A-Milho-Transição</option>
-                        <option value="P1-B-Milho-Transição">P1-B-Milho-Transição</option>
-                        <option value="S1-Milho-Transição">S1-Milho-Transição</option>
-                        <option value="S2-Milho-Transição">S2-Milho-Transição</option>
-                        <option value="S2-Soja-Transição">S2-Soja-Transição</option>
-                        <option value="S3-Soja-Transição">S3-Soja-Transição</option>
-                        <option value="S4-A-Soja-Transição">S4-A-Soja-Transição</option>
-                        <option value="S4-B-Soja-Transição">S4-B-Soja-Transição</option>
-                        <option value="S5-Milho-Transição">S5-Milho-Transição</option>
+                        <option value="P1-A-Orgânico-Transição">P1-A-Orgânico-Transição</option>
+                        <option value="P1-B-Orgânico-Transição">P1-B-Orgânico-Transição</option>
+                        <option value="S1-Orgânico-Transição">S1-Orgânico-Transição</option>
+                        <option value="S2-Transição">S2-Transição</option>
+                        <option value="S3-Orgânico-Transição">S3-Orgânico-Transição</option>
+                        <option value="S4-A-Organico-Transição">S4-A-Organico-Transição</option>
+                        <option value="S4-B-Orgânico-Transição">S4-B-Orgânico-Transição</option>
+                        <option value="S5-Regenerativo-Transição">S5-Regenerativo-Transição</option>
+                        <option value="S7-Convencional-Transição">S7-Convencional-Transição</option>
+                        <option value="S9-Transição">S9-Transição</option>
                     </select>
                 </div>
 
@@ -778,6 +779,8 @@
                         <option value="Bandeja">Bandeja</option>
                         <option value="Pano de Batida">Pano de Batida</option>
                         <option value="Contagem Direta">Contagem direta</option>
+                        <option value="Painel Adesiva">Painel Adesiva</option>
+                        <option value="Armadilha Luminosa">Armadilha Luminosa</option>
                     </select>
                 </div>
 
@@ -843,6 +846,7 @@
 
                         <!-- PRAGAS: DESFOLHADORES E MASTIGADORES -->
                         <optgroup label=" Pragas - Desfolhadores e Mastigadores">
+                           <option value="Maecolaspis-Calcarisera.">MAEC - Besouro-Metaleiro (Maecolaspis calcarisera.)</option>
                             <option value="Spodoptera spp.">SPOD - Lagarta-do-cartucho (Spodoptera spp.)</option>
                             <option value="Anticarsia gemmatalis">ANTC - Lagarta-da-soja (Anticarsia gemmatalis)</option>
                             <option value="Falsa medideira">FAL - Falsa medideira (Chrysodeixis includens)</option>
@@ -877,11 +881,11 @@
                         <span>Observar / Avaliar Desfolha</span>
                     </label>
 
-                    <div id="boxEscalaDavis" class="escala-davis-box" style="display: none;">
-                        <label for="escalaDavis">Escala Davis (1 a 9):</label>
-                        <input type="number" id="escalaDavis" min="1" max="9" placeholder="Informe a nota (1 a 9)">
+                    <div id="boxEscalaDavis" class="escala-Diagramatica-box" style="display: none;">
+                        <label for="escalaDavis">Escala Diagramatica(0 a 45):</label>
+                        <input type="number" id="escalaDavis" min="0" max="45" placeholder="Informe a nota (0 a 45)">
                         <small class="helper-text">
-                            <strong>Escala Davis:</strong> 1 = Sem dano/pequenas lesões raspadas | 2-4 = Lesões alongadas sem furos grandes | 5-6 = Lesões moderadas/furos | 7-8 = Folhas rasgadas com furos grandes | 9 = Cartucho/folhas destruídas.
+                            <strong>Escala Diagramatica:</strong> 0% = Sem dano/pequenas lesões | 15% = Lesões alongadas sem furos grandes | 35% = Lesões moderadas/furos | 45%= Cartucho/folhas destruídas.
                         </small>
                     </div>
                 </div>
@@ -911,7 +915,7 @@
                             <th>Praga / Inimigo Natural</th>
                             <th>Quantidade</th>
                             <th>Desfolha</th>
-                            <th>Escala Davis</th>
+                            <th>Escala Diagramatica</th>
                             <th>Observações</th>
                             <th>Localização</th>
                             <th>Ações</th>
@@ -1433,7 +1437,7 @@
                         Praga: item.Praga || item.praga || '',
                         Quantidade: Number(item.Quantidade || item.quantidade || 0),
                         Desfolha: item.Desfolha || (item.temDesfolha ? 'Sim' : 'Não') || 'Não',
-                        EscalaDavis: item.EscalaDavis || item['Escala Davis'] || '-',
+                        EscalaDiagramatica: item.EscalaDiagramatica || item['Escala Davis'] || '-',
                         Observacoes: item.Observacoes || item.Observações || item.observacoes || '',
                         Latitude: item.Latitude || item.latitude || 'N/D',
                         Longitude: item.Longitude || item.longitude || 'N/D'
@@ -1472,7 +1476,7 @@
                     reg.Praga,
                     reg.Quantidade,
                     reg.Desfolha,
-                    reg.EscalaDavis,
+                    reg.EscalaDiagramatica,
                     reg.Observacoes || '-',
                     (reg.Latitude && reg.Latitude !== 'N/D') ? `${reg.Latitude}, ${reg.Longitude}` : 'N/D'
                 ];
@@ -1519,13 +1523,13 @@
             const observacoes = document.getElementById('observacoes').value.trim();
 
             const temDesfolha = chkDesfolha.checked;
-            let valorEscalaDavis = '-';
+            let valorEscalaDiagramatica = '-';
 
             if (temDesfolha) {
-                const escalaDigitada = escalaDavisInput.value.trim();
+                const escalaDigitada = escalaDiagramaticaInput.value.trim();
                 const notaDavis = Number(escalaDigitada);
-                if (!escalaDigitada || !Number.isInteger(notaDavis) || notaDavis < 1 || notaDavis > 9) {
-                    alert('Informe uma nota válida da Escala Davis, de 1 a 9.');
+                if (!escalaDigitada || !Number.isInteger(notaDavis) || notaDiagramatica < 0 || notaDavis > 45) {
+                    alert('Informe uma nota válida da Escala Diagramatica, de 0 a 45.');
                     escalaDavisInput.focus();
                     return;
                 }
@@ -1562,7 +1566,7 @@
                     Praga: nomePraga,
                     Quantidade: quantidade,
                     Desfolha: temDesfolha ? 'Sim' : 'Não',
-                    EscalaDavis: valorEscalaDavis,
+                    valorEscalaDiagramatica: valorEscalaDiagramatica,
                     Observacoes: observacoes,
                     Latitude: lat,
                     Longitude: lon
