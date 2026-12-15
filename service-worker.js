@@ -1,4 +1,4 @@
-const CACHE_NAME = "pragas-offline-v6";
+const CACHE_NAME = "pragas-offline-v7";
 
 const FILES_TO_CACHE = [
   "./",
